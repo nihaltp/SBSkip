@@ -226,6 +226,7 @@ class DownloadedHistoryViewModel
                     fileSize = null,
                     mediaType = MediaType.VIDEO.name,
                     needsEnrichment = true,
+                    downloadedAtEpochMillis = System.currentTimeMillis(),
                 ),
             )
             return true

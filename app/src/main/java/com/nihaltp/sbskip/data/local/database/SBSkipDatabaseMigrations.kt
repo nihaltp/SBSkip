@@ -50,7 +50,8 @@ object SBSkipDatabaseMigrations {
                         `durationSeconds` INTEGER,
                         `fileSize` INTEGER,
                         `mediaType` TEXT NOT NULL,
-                        `needsEnrichment` INTEGER NOT NULL
+                        `needsEnrichment` INTEGER NOT NULL,
+                        `downloadedAtEpochMillis` INTEGER NOT NULL DEFAULT 0
                     )
                     """.trimIndent(),
                 )

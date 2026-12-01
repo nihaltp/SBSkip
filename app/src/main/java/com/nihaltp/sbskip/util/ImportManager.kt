@@ -408,6 +408,7 @@ class ImportManager
                                     durationSeconds = null,
                                     fileSize = metadata.fileSize,
                                     mediaType = mediaTypeForUri(fileUri),
+                                    downloadedAtEpochMillis = System.currentTimeMillis(),
                                 )
                             downloadedVideoRepository.insert(entity)
                             importedCount++
