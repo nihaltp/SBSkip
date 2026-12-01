@@ -215,6 +215,7 @@ class DefaultQueueRepository
                         thumbnailUrl = item.thumbnailUrl,
                         mediaType = item.mediaType,
                         needsEnrichment = false,
+                        downloadedAtEpochMillis = System.currentTimeMillis(),
                     ),
                 )
             }

@@ -30,4 +30,6 @@ data class DownloadedVideoEntity(
      * are queued for enrichment; videos created by a folder scan already carry file metadata.
      */
     val needsEnrichment: Boolean = false,
+    /** Timestamp when this video was added to the downloaded history (epoch milliseconds). */
+    val downloadedAtEpochMillis: Long = 0,
 )

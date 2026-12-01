@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 8,
-    "identityHash": "97e668e7ba921c5a8cd33705dc68214d",
+    "identityHash": "803340fccc20df9190e351e81f993e16",
     "entities": [
       {
         "tableName": "download_queue",
@@ -148,7 +148,7 @@
       },
       {
         "tableName": "downloaded_videos",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `videoId` TEXT, `url` TEXT NOT NULL, `title` TEXT NOT NULL, `author` TEXT, `thumbnailUrl` TEXT, `durationSeconds` INTEGER, `fileSize` INTEGER, `mediaType` TEXT NOT NULL, `needsEnrichment` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `videoId` TEXT, `url` TEXT NOT NULL, `title` TEXT NOT NULL, `author` TEXT, `thumbnailUrl` TEXT, `durationSeconds` INTEGER, `fileSize` INTEGER, `mediaType` TEXT NOT NULL, `needsEnrichment` INTEGER NOT NULL, `downloadedAtEpochMillis` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -204,6 +204,12 @@
             "columnName": "needsEnrichment",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "downloadedAtEpochMillis",
+            "columnName": "downloadedAtEpochMillis",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -227,7 +233,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '97e668e7ba921c5a8cd33705dc68214d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '803340fccc20df9190e351e81f993e16')"
     ]
   }
 }
