@@ -77,6 +77,7 @@ class DatabaseMigrationTest {
                 "fileSize",
                 "mediaType",
                 "needsEnrichment",
+                "downloadedAtEpochMillis",
             )
 
         assertEquals(expectedColumns, columnNames)
@@ -106,6 +107,10 @@ class DatabaseMigrationTest {
 
             val insertedId = db.downloadedVideoDao().insert(entity)
             assertTrue("Insert should return a valid row ID", insertedId > 0)
+            assertEquals(
+                entity.downloadedAtEpochMillis,
+                db.downloadedVideoDao().findByVideoId("dQw4w9WgXcQ")?.downloadedAtEpochMillis,
+            )
 
             val cursor =
                 db.query(
@@ -126,6 +131,7 @@ class DatabaseMigrationTest {
             db.close()
         }
 
+    @Test
     /**
      * Opens the database with Room so that the migrations of the app are executed and the
      * resulting schema is validated against the exported Room schema.
