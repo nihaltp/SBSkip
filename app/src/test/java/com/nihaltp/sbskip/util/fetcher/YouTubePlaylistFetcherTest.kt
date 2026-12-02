@@ -143,6 +143,20 @@ class YouTubePlaylistFetcherTest {
     }
 
     @Test
+    fun parsePlaylistHtml_readsMetadataTitleFromFallbackLockup() {
+        val mockHtml =
+            """
+            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"lockupViewModel":{"contentId":"metadataVideo","metadata":{"lockupMetadataViewModel":{"title":{"content":"Metadata Title"}}}}}]}}};</script>
+            """.trimIndent()
+
+        val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
+
+        assertEquals(1, videos.size)
+        assertEquals("metadataVideo", videos[0].videoId)
+        assertEquals("Metadata Title", videos[0].title)
+    }
+
+    @Test
     fun parsePlaylistHtml_fallsBackToRegexWhenTabsAndLockupsAreMissing() {
         val mockHtml =
             """

@@ -206,20 +206,9 @@ object YouTubePlaylistFetcher {
                     for (entry in element) {
                         val value = entry.value
                         if (entry.key == "lockupViewModel" && value is JsonObject) {
-                            val contentId = getPrimitive(value.get("contentId"))?.content ?: continue
-                            val titleObj = value.get("title")?.getObject() ?: continue
-                            val title = getPrimitive(titleObj.get("content"))?.content ?: continue
-
-                            if (videos.none { it.videoId == contentId }) {
-                                videos.add(
-                                    PlaylistVideo(
-                                        contentId,
-                                        title,
-                                        Constants.buildYouTubeThumbnailUrl(contentId),
-                                        position = lockupIndex++,
-                                    ),
-                                )
-                            }
+                            val previousSize = videos.size
+                            extractVideoFromLockupViewModel(value, lockupIndex, videos)
+                            if (videos.size > previousSize) lockupIndex++
                         } else {
                             traverse(value)
                         }
