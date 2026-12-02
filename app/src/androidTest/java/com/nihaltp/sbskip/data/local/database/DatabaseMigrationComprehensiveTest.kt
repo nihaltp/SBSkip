@@ -256,6 +256,7 @@ class DatabaseMigrationComprehensiveTest {
                     "fileSize",
                     "mediaType",
                     "needsEnrichment",
+                    "downloadedAtEpochMillis",
                 )
 
             assertEquals(expectedColumns, columnNames)
