@@ -70,6 +70,56 @@ class YouTubePlaylistFetcherTest {
     }
 
     @Test
+    fun parsePlaylistHtml_keepsOrderAcrossRendererLists() {
+        val mockHtml =
+            """
+            <script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
+                {"itemSectionRenderer":{"contents":[{"playlistVideoListRenderer":{"contents":[
+                    {"playlistVideoRenderer":{"videoId":"sectionOneA","title":{"runs":[{"text":"Section One A"}]},"isPlayable":true}},
+                    {"playlistVideoRenderer":{"videoId":"sectionOneB","title":{"runs":[{"text":"Section One B"}]},"isPlayable":true}}
+                ]}}]}},
+                {"itemSectionRenderer":{"contents":[{"playlistVideoListRenderer":{"contents":[
+                    {"playlistVideoRenderer":{"videoId":"sectionTwoA","title":{"runs":[{"text":"Section Two A"}]},"isPlayable":true}},
+                    {"playlistVideoRenderer":{"videoId":"sectionTwoB","title":{"runs":[{"text":"Section Two B"}]},"isPlayable":true}}
+                ]}}]}}
+            ]}}}}]}}};</script>
+            """.trimIndent()
+
+        val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
+
+        assertEquals(
+            listOf("sectionOneA", "sectionOneB", "sectionTwoA", "sectionTwoB"),
+            videos.map { it.videoId },
+        )
+        assertEquals(listOf(0, 1, 2, 3), videos.map { it.position })
+    }
+
+    @Test
+    fun parsePlaylistHtml_keepsLockupOrderAcrossSections() {
+        val mockHtml =
+            """
+            <script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
+                {"itemSectionRenderer":{"contents":[
+                    {"lockupViewModel":{"contentId":"lockupOneA","title":{"content":"Lockup One A"}}},
+                    {"lockupViewModel":{"contentId":"lockupOneB","title":{"content":"Lockup One B"}}}
+                ]}},
+                {"itemSectionRenderer":{"contents":[
+                    {"lockupViewModel":{"contentId":"lockupTwoA","title":{"content":"Lockup Two A"}}},
+                    {"lockupViewModel":{"contentId":"lockupTwoB","title":{"content":"Lockup Two B"}}}
+                ]}}
+            ]}}}}]}}};</script>
+            """.trimIndent()
+
+        val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
+
+        assertEquals(
+            listOf("lockupOneA", "lockupOneB", "lockupTwoA", "lockupTwoB"),
+            videos.map { it.videoId },
+        )
+        assertEquals(listOf(0, 1, 2, 3), videos.map { it.position })
+    }
+
+    @Test
     fun parsePlaylistHtml_duplicateVideosOnlyIncludedOnce() {
         val mockHtml =
             """

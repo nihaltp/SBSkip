@@ -99,25 +99,23 @@ object YouTubePlaylistFetcher {
                         val videoContents = playlistVideoList.get("contents")?.getArray() ?: continue
 
                         // Each item in contents is a playlistVideoRenderer with its index
-                        for ((index, videoItem) in videoContents.withIndex()) {
+                        for (videoItem in videoContents) {
                             val videoRenderer =
                                 videoItem.getObject()
                                     ?.get("playlistVideoRenderer")?.getObject() ?: continue
 
-                            extractVideoFromRenderer(videoRenderer, index, videos)
+                            extractVideoFromRenderer(videoRenderer, videos.size, videos)
                         }
                     }
                 }
 
                 // Also check for lockupViewModel directly in section items (newer format)
                 // This happens when videos are at the top level of itemSectionRenderer.contents
-                var lockupIndex = 0
                 for (item in sectionItems) {
                     val itemObj = item.getObject() ?: continue
                     val lockupViewModel = itemObj.get("lockupViewModel")?.getObject()
                     if (lockupViewModel != null) {
-                        extractVideoFromLockupViewModel(lockupViewModel, lockupIndex, videos)
-                        lockupIndex++
+                        extractVideoFromLockupViewModel(lockupViewModel, videos.size, videos)
                     }
                 }
             }
