@@ -127,4 +127,32 @@ class YouTubePlaylistFetcherTest {
         assertEquals("nestedVideo2", videos[1].videoId)
         assertEquals("Nested Video Two", videos[1].title)
     }
+
+    @Test
+    fun parsePlaylistHtml_fallsBackToLockupsWhenTabsAreMissing() {
+        val mockHtml =
+            """
+            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"lockupViewModel":{"contentId":"fallbackVideo","title":{"content":"Fallback Video"}}}]}}};</script>
+            """.trimIndent()
+
+        val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
+
+        assertEquals(1, videos.size)
+        assertEquals("fallbackVideo", videos[0].videoId)
+        assertEquals("Fallback Video", videos[0].title)
+    }
+
+    @Test
+    fun parsePlaylistHtml_fallsBackToRegexWhenTabsAndLockupsAreMissing() {
+        val mockHtml =
+            """
+            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"playlistVideoRenderer":{"videoId":"regexVideo","title":{"runs":[{"text":"Regex Video"}]},"isPlayable":true}}]}}};</script>
+            """.trimIndent()
+
+        val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
+
+        assertEquals(1, videos.size)
+        assertEquals("regexVideo", videos[0].videoId)
+        assertEquals("Regex Video", videos[0].title)
+    }
 }
