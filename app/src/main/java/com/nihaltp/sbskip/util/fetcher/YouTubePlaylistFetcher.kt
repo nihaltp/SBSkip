@@ -199,9 +199,9 @@ object YouTubePlaylistFetcher {
         val videos = mutableListOf<PlaylistVideo>()
         var lockupIndex = 0
 
-        fun traverse(element: JsonElement) {
+        fun extractLockups(element: JsonElement) {
             when (element) {
-                is JsonArray -> element.forEach(::traverse)
+                is JsonArray -> element.forEach(::extractLockups)
                 is JsonObject -> {
                     for (entry in element) {
                         val value = entry.value
@@ -210,7 +210,7 @@ object YouTubePlaylistFetcher {
                             extractVideoFromLockupViewModel(value, lockupIndex, videos)
                             if (videos.size > previousSize) lockupIndex++
                         } else {
-                            traverse(value)
+                            extractLockups(value)
                         }
                     }
                 }
@@ -218,7 +218,24 @@ object YouTubePlaylistFetcher {
             }
         }
 
-        traverse(root)
+        fun findPlaylistVideoLists(element: JsonElement) {
+            when (element) {
+                is JsonArray -> element.forEach(::findPlaylistVideoLists)
+                is JsonObject -> {
+                    for (entry in element) {
+                        val value = entry.value
+                        if (entry.key == "playlistVideoListRenderer" && value is JsonObject) {
+                            value["contents"]?.let(::extractLockups)
+                        } else {
+                            findPlaylistVideoLists(value)
+                        }
+                    }
+                }
+                else -> Unit
+            }
+        }
+
+        findPlaylistVideoLists(root)
         return if (videos.isNotEmpty()) videos.sortedBy { it.position } else emptyList()
     }
 
@@ -238,26 +255,6 @@ object YouTubePlaylistFetcher {
 
             val videoIdMatch = Regex("\"videoId\":\"([^\"]+)\"").find(content)
             val titleMatch = Regex("\"title\":\\{\"runs\":\\[\\{\"text\":\"(.*?)\"\\}\\]\\}", RegexOption.DOT_MATCHES_ALL).find(content)
-
-            if (videoIdMatch != null && titleMatch != null) {
-                val videoId = videoIdMatch.groupValues[1]
-                val title = titleMatch.groupValues[1].replace("\\u0026", "&").replace("\\\"", "\"")
-                val thumbnailUrl = Constants.buildYouTubeThumbnailUrl(videoId)
-
-                if (videos.none { it.videoId == videoId }) {
-                    videos.add(PlaylistVideo(videoId, title, thumbnailUrl))
-                }
-            }
-        }
-
-        // Try lockupViewModel format (newer UI)
-        val lockupPattern = Regex("\"lockupViewModel\":\\{(.*?)\"contentType\"", RegexOption.DOT_MATCHES_ALL)
-        val lockupMatches = lockupPattern.findAll(jsonString)
-
-        for (match in lockupMatches) {
-            val content = match.groupValues[1]
-            val videoIdMatch = Regex("\"contentId\":\"([^\"]+)\"").find(content)
-            val titleMatch = Regex("\"title\":\\{\"content\":\"(.*?)\"\\}", RegexOption.DOT_MATCHES_ALL).find(content)
 
             if (videoIdMatch != null && titleMatch != null) {
                 val videoId = videoIdMatch.groupValues[1]

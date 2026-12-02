@@ -113,10 +113,10 @@ class YouTubePlaylistFetcherTest {
     fun parsePlaylistHtml_findsWrappedLockupsNestedInArrays() {
         val mockHtml =
             """
-            <script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[
+            <script>var ytInitialData = {"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[{"playlistVideoListRenderer":{"contents":[
                 {"richItemRenderer":{"content":{"lockupViewModel":{"contentId":"nestedVideo1","title":{"content":"Nested Video One"}}}}},
                 {"richItemRenderer":{"content":{"lockupViewModel":{"contentId":"nestedVideo2","title":{"content":"Nested Video Two"}}}}}
-            ]}}]}}}}]}}};</script>
+            ]}}]}}]}}}}]}}};</script>
             """.trimIndent()
 
         val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
@@ -132,7 +132,10 @@ class YouTubePlaylistFetcherTest {
     fun parsePlaylistHtml_fallsBackToLockupsWhenTabsAreMissing() {
         val mockHtml =
             """
-            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"lockupViewModel":{"contentId":"fallbackVideo","title":{"content":"Fallback Video"}}}]}}};</script>
+            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[
+                {"playlistVideoListRenderer":{"contents":[{"richItemRenderer":{"content":{"lockupViewModel":{"contentId":"fallbackVideo","title":{"content":"Fallback Video"}}}}}]}},
+                {"relatedVideosRenderer":{"contents":[{"lockupViewModel":{"contentId":"unrelatedVideo","title":{"content":"Not In Playlist"}}}]}}
+            ]}}};</script>
             """.trimIndent()
 
         val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
@@ -146,7 +149,7 @@ class YouTubePlaylistFetcherTest {
     fun parsePlaylistHtml_readsMetadataTitleFromFallbackLockup() {
         val mockHtml =
             """
-            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"lockupViewModel":{"contentId":"metadataVideo","metadata":{"lockupMetadataViewModel":{"title":{"content":"Metadata Title"}}}}}]}}};</script>
+            <script>var ytInitialData = {"contents":{"singleColumnBrowseResultsRenderer":{"contents":[{"playlistVideoListRenderer":{"contents":[{"richItemRenderer":{"content":{"lockupViewModel":{"contentId":"metadataVideo","metadata":{"lockupMetadataViewModel":{"title":{"content":"Metadata Title"}}}}}}}]}}]}}};</script>
             """.trimIndent()
 
         val videos = YouTubePlaylistFetcher.parsePlaylistHtml(mockHtml)
