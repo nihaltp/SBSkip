@@ -9,10 +9,12 @@ import com.nihaltp.sbskip.model.AppSettings
 import com.nihaltp.sbskip.model.DownloadSource
 import com.nihaltp.sbskip.model.DownloaderType
 import com.nihaltp.sbskip.model.MediaType
+import com.nihaltp.sbskip.model.PlaylistVideo
 import com.nihaltp.sbskip.model.QueueActionResult
 import com.nihaltp.sbskip.model.YouTubeMetadata
 import com.nihaltp.sbskip.storage.DownloadStorage
 import com.nihaltp.sbskip.util.fetcher.YouTubeOEmbedFetcher
+import com.nihaltp.sbskip.util.fetcher.YouTubePlaylistFetcher
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -27,6 +29,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +53,7 @@ class MainViewModelYtDlpRoutingTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         mockkObject(YouTubeOEmbedFetcher)
+        mockkObject(YouTubePlaylistFetcher)
         coEvery { YouTubeOEmbedFetcher.fetch(any()) } returns
             YouTubeMetadata(
                 title = "Test Title",
@@ -104,6 +109,7 @@ class MainViewModelYtDlpRoutingTest {
     @After
     fun tearDown() {
         unmockkObject(YouTubeOEmbedFetcher)
+        unmockkObject(YouTubePlaylistFetcher)
         Dispatchers.resetMain()
     }
 
@@ -266,5 +272,81 @@ class MainViewModelYtDlpRoutingTest {
                     DownloadSource.YTDLP,
                 )
             }
+        }
+
+    @Test
+    fun `playlist videos are enqueued in playlist order (first to last)`() =
+        runTest(testDispatcher) {
+            // Mock playlist fetcher to return videos in playlist position order.
+            val playlistVideos =
+                listOf(
+                    PlaylistVideo("video1", "First Video", "thumb1"),
+                    PlaylistVideo("video2", "Second Video", "thumb2"),
+                    PlaylistVideo("video3", "Third Video", "thumb3"),
+                )
+            coEvery { YouTubePlaylistFetcher.fetchPlaylistVideos(any()) } returns playlistVideos
+
+            val settings = AppSettings(downloader = DownloaderType.YTDLP)
+            coEvery { settingsRepository.settings } returns flowOf(settings)
+
+            // Use a playlist URL (no videoId)
+            injectUiState {
+                it.copy(
+                    isNewPipeInstalled = false,
+                    urlInput = "https://www.youtube.com/playlist?list=PLtest123",
+                )
+            }
+
+            val capturedTitles = mutableListOf<String>()
+            val capturedUrls = mutableListOf<String>()
+            val capturedMediaTypes = mutableListOf<MediaType>()
+
+            // Stub enqueue to capture arguments
+            coEvery {
+                queueRepository.enqueue(
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                )
+            } answers {
+                capturedTitles.add(arg(1))
+                capturedUrls.add(arg(2))
+                capturedMediaTypes.add(arg(3))
+                QueueActionResult(true, "ok")
+            }
+
+            viewModel.startDownloadAndClean()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            // Verify enqueue was called 3 times in correct order: video1, video2, video3
+            assertEquals(3, capturedTitles.size)
+            assertEquals(3, capturedUrls.size)
+            assertEquals(3, capturedMediaTypes.size)
+
+            // First enqueue should be for video1 (first in playlist)
+            assertEquals("First Video", capturedTitles[0])
+            assertTrue(capturedUrls[0].contains("video1"))
+
+            // Second enqueue should be for video2
+            assertEquals("Second Video", capturedTitles[1])
+            assertTrue(capturedUrls[1].contains("video2"))
+
+            // Third enqueue should be for video3
+            assertEquals("Third Video", capturedTitles[2])
+            assertTrue(capturedUrls[2].contains("video3"))
+
+            // All should be VIDEO media type (default)
+            capturedMediaTypes.forEach { assertEquals(MediaType.VIDEO, it) }
         }
 }
