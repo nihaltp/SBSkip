@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.nihaltp.sbskip.data.repository.DownloadedVideoRepository
+import com.nihaltp.sbskip.data.repository.QueueRepository
 import com.nihaltp.sbskip.data.repository.SettingsRepository
 import com.nihaltp.sbskip.model.ThemeMode
 import com.nihaltp.sbskip.notifications.DownloadNotificationManager
@@ -41,7 +41,7 @@ class SBSkipApplication : Application(), Configuration.Provider {
     lateinit var ytDlpRuntime: YtDlpRuntime
 
     @Inject
-    lateinit var downloadedVideoRepository: DownloadedVideoRepository
+    lateinit var queueRepository: QueueRepository
 
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
@@ -70,9 +70,9 @@ class SBSkipApplication : Application(), Configuration.Provider {
         // Continue the folder imports that were running when the app was killed.
         importManager.resumePersistedImports()
 
-        // Clean up downloaded history older than 7 days on startup.
+        // Clean up completed queue cards older than 7 days on startup.
         GlobalScope.launch(Dispatchers.IO) {
-            downloadedVideoRepository.cleanupOldVideos()
+            queueRepository.cleanupOldCompletedItems()
         }
 
         GlobalScope.launch(Dispatchers.Main) {

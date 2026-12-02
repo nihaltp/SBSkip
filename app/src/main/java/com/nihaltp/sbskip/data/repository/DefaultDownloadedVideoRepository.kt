@@ -48,10 +48,4 @@ class DefaultDownloadedVideoRepository
             dao.clearNeedsEnrichment(id)
         }
 
-        override suspend fun cleanupOldVideos(maxAgeMillis: Long): Int {
-            val discoveryTime = System.currentTimeMillis()
-            dao.backfillDiscoveryTime(discoveryTime)
-            val cutoffTime = discoveryTime - maxAgeMillis
-            return dao.deleteOlderThan(cutoffTime)
-        }
     }

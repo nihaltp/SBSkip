@@ -121,16 +121,4 @@ class DefaultDownloadedVideoRepositoryTest {
             coVerify(exactly = 1) { dao.deleteAll() }
         }
 
-    @Test
-    fun `cleanupOldVideos backfills discovery time before deleting`() =
-        runTest(testDispatcher) {
-            coEvery { dao.backfillDiscoveryTime(any()) } returns 3
-            coEvery { dao.deleteOlderThan(any()) } returns 2
-
-            val deleted = repository.cleanupOldVideos(7 * 24 * 60 * 60 * 1000L)
-
-            assertEquals(2, deleted)
-            coVerify(exactly = 1) { dao.backfillDiscoveryTime(any()) }
-            coVerify(exactly = 1) { dao.deleteOlderThan(any()) }
-        }
 }
