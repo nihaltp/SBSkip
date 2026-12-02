@@ -57,7 +57,9 @@ object YouTubePlaylistFetcher {
 
         return try {
             val root = jsonParser.parseToJsonElement(jsonString).getObject()!!
-            extractVideosFromJson(root)
+            extractVideosFromJson(root).ifEmpty {
+                fallbackRegexParse(jsonString)
+            }
         } catch (e: Exception) {
             Log.e("YouTubePlaylistFetcher", "Failed to parse ytInitialData JSON, falling back to regex", e)
             // Fallback to regex parsing if JSON parsing fails
@@ -75,7 +77,7 @@ object YouTubePlaylistFetcher {
         // Navigate to contents.twoColumnBrowseResultsRenderer.tabs[].tabRenderer.content
         val contents = root["contents"]?.getObject()
         val twoColumn = contents?.get("twoColumnBrowseResultsRenderer")?.getObject()
-        val tabs = twoColumn?.get("tabs")?.getArray() ?: return emptyList()
+        val tabs = twoColumn?.get("tabs")?.getArray() ?: return extractFromLockupViewModel(root)
 
         for (tab in tabs) {
             val tabObj = tab.getObject() ?: continue
