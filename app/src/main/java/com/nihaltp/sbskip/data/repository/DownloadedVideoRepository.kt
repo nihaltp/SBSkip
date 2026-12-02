@@ -33,10 +33,4 @@ interface DownloadedVideoRepository {
     /** Stop retrying enrichment for a video, keeping the metadata it has. */
     suspend fun clearNeedsEnrichment(id: Long)
 
-    /**
-     * Deletes downloaded videos older than the specified maximum age.
-     * @param maxAgeMillis Maximum age in milliseconds (default: 7 days).
-     * @return Number of deleted videos.
-     */
-    suspend fun cleanupOldVideos(maxAgeMillis: Long = 7 * 24 * 60 * 60 * 1000L): Int
 }

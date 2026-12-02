@@ -173,6 +173,12 @@ interface DownloadQueueDao {
     @Query("DELETE FROM download_queue WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    @Query(
+        "DELETE FROM download_queue " +
+            "WHERE status = 'COMPLETED' AND updatedAtEpochMillis < :cutoffTime",
+    )
+    suspend fun deleteCompletedBefore(cutoffTime: Long): Int
+
     @Delete
     suspend fun delete(entity: DownloadQueueEntity)
 }

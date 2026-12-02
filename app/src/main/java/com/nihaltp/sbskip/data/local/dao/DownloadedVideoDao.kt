@@ -57,21 +57,4 @@ interface DownloadedVideoDao {
     @Query("DELETE FROM downloaded_videos")
     suspend fun deleteAll()
 
-    /**
-     * Assigns the first-discovery time to rows that predate timestamp tracking.
-     * @return Number of backfilled rows.
-     */
-    @Query(
-        "UPDATE downloaded_videos " +
-            "SET downloadedAtEpochMillis = :discoveryTime " +
-            "WHERE downloadedAtEpochMillis = 0",
-    )
-    suspend fun backfillDiscoveryTime(discoveryTime: Long): Int
-
-    /**
-     * Deletes videos older than the given cutoff time (epoch milliseconds).
-     * @return Number of deleted rows.
-     */
-    @Query("DELETE FROM downloaded_videos WHERE downloadedAtEpochMillis < :cutoffTime")
-    suspend fun deleteOlderThan(cutoffTime: Long): Int
 }

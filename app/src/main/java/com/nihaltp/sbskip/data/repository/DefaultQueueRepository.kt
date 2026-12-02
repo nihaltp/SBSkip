@@ -162,6 +162,11 @@ class DefaultQueueRepository
             AppLogger.queue("removed item id=$itemId")
         }
 
+        override suspend fun cleanupOldCompletedItems(maxAgeMillis: Long): Int {
+            val cutoffTime = System.currentTimeMillis() - maxAgeMillis
+            return dao.deleteCompletedBefore(cutoffTime)
+        }
+
         override suspend fun findItemById(itemId: Long): DownloadQueueItem? {
             return dao.findById(itemId)?.toDomain()
         }
