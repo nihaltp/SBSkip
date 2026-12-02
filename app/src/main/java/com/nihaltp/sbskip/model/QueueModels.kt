@@ -100,6 +100,7 @@ data class PlaylistVideo(
     val videoId: String,
     val title: String,
     val thumbnailUrl: String?,
+    val position: Int = 0,
 )
 
 @Serializable
