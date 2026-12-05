@@ -81,6 +81,7 @@ internal fun computeStoragePaths(
             val restOfPath = customFolder.substringAfter('/', "")
             finalFolder = if (restOfPath.isNotEmpty()) "Download/$restOfPath" else "Download"
         } else {
+            useDownloadsUri = true
             finalFolder = DownloadFolderDefaults.VIDEO_FOLDER.trimEnd('/')
         }
     } else {
@@ -93,6 +94,7 @@ internal fun computeStoragePaths(
             val restOfPath = customFolder.substringAfter('/', "")
             finalFolder = if (restOfPath.isNotEmpty()) "Download/$restOfPath" else "Download"
         } else {
+            useDownloadsUri = true
             finalFolder = DownloadFolderDefaults.AUDIO_FOLDER.trimEnd('/')
         }
     }
