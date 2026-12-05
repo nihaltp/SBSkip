@@ -47,5 +47,4 @@ class DefaultDownloadedVideoRepository
         override suspend fun clearNeedsEnrichment(id: Long) {
             dao.clearNeedsEnrichment(id)
         }
-
     }

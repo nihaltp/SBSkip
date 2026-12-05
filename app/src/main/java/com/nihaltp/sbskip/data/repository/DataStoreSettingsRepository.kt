@@ -193,10 +193,12 @@ class DataStoreSettingsRepository
                                 DownloaderType.valueOf(preferences[PreferencesKeys.DOWNLOADER] ?: DownloaderType.YTDLP.name)
                             }.getOrDefault(DownloaderType.YTDLP),
                         // Convert legacy default folder paths to new defaults
-                        videoFolder = (preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER)
-                            .let { if (it == "Movies/SB Skip") DownloadFolderDefaults.VIDEO_FOLDER else it },
-                        audioFolder = (preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER)
-                            .let { if (it == "Music/SB Skip") DownloadFolderDefaults.AUDIO_FOLDER else it },
+                        videoFolder =
+                            (preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER)
+                                .let { if (it == "Movies/SB Skip") DownloadFolderDefaults.VIDEO_FOLDER else it },
+                        audioFolder =
+                            (preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER)
+                                .let { if (it == "Music/SB Skip") DownloadFolderDefaults.AUDIO_FOLDER else it },
                         videoFolderUri = preferences[PreferencesKeys.VIDEO_FOLDER_URI] ?: "",
                         audioFolderUri = preferences[PreferencesKeys.AUDIO_FOLDER_URI] ?: "",
                         tempFolder = preferences[PreferencesKeys.TEMP_FOLDER] ?: "SB Skip/tmp/",

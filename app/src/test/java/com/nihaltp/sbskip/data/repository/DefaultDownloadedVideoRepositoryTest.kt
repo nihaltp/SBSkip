@@ -120,5 +120,4 @@ class DefaultDownloadedVideoRepositoryTest {
 
             coVerify(exactly = 1) { dao.deleteAll() }
         }
-
 }
