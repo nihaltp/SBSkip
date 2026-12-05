@@ -102,8 +102,10 @@ class DataStoreSettingsRepository
                 val legacyAudioFolder = "Music/SB Skip"
                 val rawVideoFolder = preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER
                 val rawAudioFolder = preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER
-                val videoFolder = if (rawVideoFolder == legacyVideoFolder) DownloadFolderDefaults.VIDEO_FOLDER else rawVideoFolder
-                val audioFolder = if (rawAudioFolder == legacyAudioFolder) DownloadFolderDefaults.AUDIO_FOLDER else rawAudioFolder
+                val videoFolder =
+                    if (rawVideoFolder.trimEnd('/') == legacyVideoFolder) DownloadFolderDefaults.VIDEO_FOLDER else rawVideoFolder
+                val audioFolder =
+                    if (rawAudioFolder.trimEnd('/') == legacyAudioFolder) DownloadFolderDefaults.AUDIO_FOLDER else rawAudioFolder
 
                 AppSettings(
                     themeMode = themeMode,
@@ -195,10 +197,10 @@ class DataStoreSettingsRepository
                         // Convert legacy default folder paths to new defaults
                         videoFolder =
                             (preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER)
-                                .let { if (it == "Movies/SB Skip") DownloadFolderDefaults.VIDEO_FOLDER else it },
+                                .let { if (it.trimEnd('/') == "Movies/SB Skip") DownloadFolderDefaults.VIDEO_FOLDER else it },
                         audioFolder =
                             (preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER)
-                                .let { if (it == "Music/SB Skip") DownloadFolderDefaults.AUDIO_FOLDER else it },
+                                .let { if (it.trimEnd('/') == "Music/SB Skip") DownloadFolderDefaults.AUDIO_FOLDER else it },
                         videoFolderUri = preferences[PreferencesKeys.VIDEO_FOLDER_URI] ?: "",
                         audioFolderUri = preferences[PreferencesKeys.AUDIO_FOLDER_URI] ?: "",
                         tempFolder = preferences[PreferencesKeys.TEMP_FOLDER] ?: "SB Skip/tmp/",
