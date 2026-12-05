@@ -1638,70 +1638,76 @@ class MainViewModel
                 // Claim the video ID first so concurrent submissions for the same video cannot
                 // both proceed. Hold the claim through the check-and-launch flow.
                 if (!claimDownload(videoId)) return false
-                try {
+            }
+
+            var result: com.nihaltp.sbskip.model.QueueActionResult? = null
+            try {
+                if (!skipDuplicateCheck) {
                     val decision =
                         handleAlreadyDownloaded(
                             videoId = videoId,
                             youtubeUrl = normalizedUrl,
                         )
                     if (decision != DuplicateDecision.PROCEED) return false
-                } catch (e: Exception) {
-                    releaseDownload(videoId)
-                    throw e
                 }
-            }
 
-            _uiState.update { it.copy(isFetchingMetadata = true) }
+                _uiState.update { it.copy(isFetchingMetadata = true) }
 
-            // Fetch metadata (title) only; duration is handled by the worker.
-            val metadataDeferred =
-                viewModelScope.async {
-                    runCatching { YouTubeOEmbedFetcher.fetch(videoId) }.getOrElse {
-                        YouTubeMetadata(
-                            title = url.ifBlank { videoId },
-                            authorName = null,
-                            authorUrl = null,
-                            thumbnailUrl = null,
-                        )
+                // Fetch metadata (title) only; duration is handled by the worker.
+                val metadataDeferred =
+                    viewModelScope.async {
+                        runCatching { YouTubeOEmbedFetcher.fetch(videoId) }.getOrElse {
+                            YouTubeMetadata(
+                                title = url.ifBlank { videoId },
+                                authorName = null,
+                                authorUrl = null,
+                                thumbnailUrl = null,
+                            )
+                        }
                     }
+
+                val metadata = metadataDeferred.await()
+
+                _uiState.update { it.copy(isFetchingMetadata = false) }
+
+                // Enqueue directly with YT-DLP source - no local file needed, worker downloads via yt-dlp
+                // Pass custom categories directly to enqueue instead of encoding in URL
+                val mediaType = if (convertVideoToAudio) MediaType.AUDIO else MediaType.VIDEO
+                val settings = settingsRepository.settings.first()
+                val folderUri =
+                    when (mediaType) {
+                        MediaType.AUDIO -> settings.audioFolderUri
+                        MediaType.VIDEO -> settings.videoFolderUri
+                    }
+                // Explicitly pass the user-selected folder so yt-dlp output honors it.
+                // Unset ("") => computeStoragePaths default => Download/SBSkip/<Audio|Video>.
+                val audioOutputDirUri = if (mediaType == MediaType.AUDIO) folderUri else null
+                val videoOutputDirUri = if (mediaType == MediaType.VIDEO) folderUri else null
+                result =
+                    queueRepository.enqueue(
+                        localFileUri = "", // yt-dlp downloads from URL
+                        title = metadata.title.orEmpty().ifBlank { videoId },
+                        youtubeUrl = normalizedUrl, // Use clean URL without categories parameter
+                        mediaType = mediaType,
+                        convertVideoToAudio = convertVideoToAudio,
+                        deleteOriginalVideo = deleteOriginalVideo,
+                        downloadSource = DownloadSource.YTDLP,
+                        bypassDurationCheck = false,
+                        skipDuplicateCheck = skipDuplicateCheck,
+                        audioOutputDirUri = audioOutputDirUri,
+                        videoOutputDirUri = videoOutputDirUri,
+                        customSponsorBlockCategories = customCategories,
+                    )
+
+                // Release the download claim after successful enqueue
+                if (!skipDuplicateCheck) {
+                    releaseDownload(videoId)
                 }
-
-            val metadata = metadataDeferred.await()
-
-            _uiState.update { it.copy(isFetchingMetadata = false) }
-
-            // Enqueue directly with YT-DLP source - no local file needed, worker downloads via yt-dlp
-            // Pass custom categories directly to enqueue instead of encoding in URL
-            val mediaType = if (convertVideoToAudio) MediaType.AUDIO else MediaType.VIDEO
-            val settings = settingsRepository.settings.first()
-            val folderUri =
-                when (mediaType) {
-                    MediaType.AUDIO -> settings.audioFolderUri
-                    MediaType.VIDEO -> settings.videoFolderUri
+            } finally {
+                // Always release the claim if we acquired it, even if settings/enqueue fails
+                if (!skipDuplicateCheck) {
+                    releaseDownload(videoId)
                 }
-            // Explicitly pass the user-selected folder so yt-dlp output honors it.
-            // Unset ("") => computeStoragePaths default => Download/SBSkip/<Audio|Video>.
-            val audioOutputDirUri = if (mediaType == MediaType.AUDIO) folderUri else null
-            val videoOutputDirUri = if (mediaType == MediaType.VIDEO) folderUri else null
-            val result =
-                queueRepository.enqueue(
-                    localFileUri = "", // yt-dlp downloads from URL
-                    title = metadata.title.orEmpty().ifBlank { videoId },
-                    youtubeUrl = normalizedUrl, // Use clean URL without categories parameter
-                    mediaType = mediaType,
-                    convertVideoToAudio = convertVideoToAudio,
-                    deleteOriginalVideo = deleteOriginalVideo,
-                    downloadSource = DownloadSource.YTDLP,
-                    bypassDurationCheck = false,
-                    skipDuplicateCheck = skipDuplicateCheck,
-                    audioOutputDirUri = audioOutputDirUri,
-                    videoOutputDirUri = videoOutputDirUri,
-                    customSponsorBlockCategories = customCategories,
-                )
-
-            // Release the download claim after successful enqueue
-            if (!skipDuplicateCheck) {
-                releaseDownload(videoId)
             }
 
             val successToast =
