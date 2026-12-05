@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nihaltp.sbskip.model.AlreadyDownloadedBehavior
 import com.nihaltp.sbskip.model.AppSettings
+import com.nihaltp.sbskip.model.DownloadFolderDefaults
 import com.nihaltp.sbskip.model.DownloaderType
 import com.nihaltp.sbskip.model.PendingDownload
 import com.nihaltp.sbskip.model.PlaylistDownloadState
@@ -28,7 +29,7 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 private val json = Json { ignoreUnknownKeys = true }
 
 @Singleton
@@ -96,13 +97,23 @@ class DataStoreSettingsRepository
                         runCatching { SponsorBlockCategory.valueOf(name) }.getOrNull()
                     }?.toSet() ?: SponsorBlockCategory.entries.toSet()
 
+                // Convert legacy default folder paths to new defaults
+                val legacyVideoFolder = "Movies/SB Skip"
+                val legacyAudioFolder = "Music/SB Skip"
+                val rawVideoFolder = preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER
+                val rawAudioFolder = preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER
+                val videoFolder =
+                    if (rawVideoFolder.trimEnd('/') == legacyVideoFolder) DownloadFolderDefaults.VIDEO_FOLDER else rawVideoFolder
+                val audioFolder =
+                    if (rawAudioFolder.trimEnd('/') == legacyAudioFolder) DownloadFolderDefaults.AUDIO_FOLDER else rawAudioFolder
+
                 AppSettings(
                     themeMode = themeMode,
                     dynamicColor = preferences[PreferencesKeys.DYNAMIC_COLOR] ?: true,
                     notificationsEnabled = preferences[PreferencesKeys.NOTIFICATIONS_ENABLED] ?: true,
                     downloader = downloader,
-                    videoFolder = preferences[PreferencesKeys.VIDEO_FOLDER] ?: "Movies/SB Skip/",
-                    audioFolder = preferences[PreferencesKeys.AUDIO_FOLDER] ?: "Music/SB Skip/",
+                    videoFolder = videoFolder,
+                    audioFolder = audioFolder,
                     videoFolderUri = preferences[PreferencesKeys.VIDEO_FOLDER_URI] ?: "",
                     audioFolderUri = preferences[PreferencesKeys.AUDIO_FOLDER_URI] ?: "",
                     tempFolder = preferences[PreferencesKeys.TEMP_FOLDER] ?: "SB Skip/tmp/",
@@ -183,8 +194,13 @@ class DataStoreSettingsRepository
                             runCatching {
                                 DownloaderType.valueOf(preferences[PreferencesKeys.DOWNLOADER] ?: DownloaderType.YTDLP.name)
                             }.getOrDefault(DownloaderType.YTDLP),
-                        videoFolder = preferences[PreferencesKeys.VIDEO_FOLDER] ?: "Movies/SB Skip/",
-                        audioFolder = preferences[PreferencesKeys.AUDIO_FOLDER] ?: "Music/SB Skip/",
+                        // Convert legacy default folder paths to new defaults
+                        videoFolder =
+                            (preferences[PreferencesKeys.VIDEO_FOLDER] ?: DownloadFolderDefaults.VIDEO_FOLDER)
+                                .let { if (it.trimEnd('/') == "Movies/SB Skip") DownloadFolderDefaults.VIDEO_FOLDER else it },
+                        audioFolder =
+                            (preferences[PreferencesKeys.AUDIO_FOLDER] ?: DownloadFolderDefaults.AUDIO_FOLDER)
+                                .let { if (it.trimEnd('/') == "Music/SB Skip") DownloadFolderDefaults.AUDIO_FOLDER else it },
                         videoFolderUri = preferences[PreferencesKeys.VIDEO_FOLDER_URI] ?: "",
                         audioFolderUri = preferences[PreferencesKeys.AUDIO_FOLDER_URI] ?: "",
                         tempFolder = preferences[PreferencesKeys.TEMP_FOLDER] ?: "SB Skip/tmp/",

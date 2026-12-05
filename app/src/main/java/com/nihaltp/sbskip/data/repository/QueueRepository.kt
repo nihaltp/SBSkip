@@ -37,6 +37,9 @@ interface QueueRepository {
 
     suspend fun remove(itemId: Long)
 
+    /** Deletes completed queue cards older than the specified maximum age (default: 7 days). */
+    suspend fun cleanupOldCompletedItems(maxAgeMillis: Long = 7 * 24 * 60 * 60 * 1000L): Int
+
     suspend fun findItemById(itemId: Long): DownloadQueueItem?
 
     suspend fun markFetchingSegments(itemId: Long)

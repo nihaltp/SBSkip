@@ -161,6 +161,22 @@ class DefaultQueueRepositoryTest {
             }
         }
 
+    @Test
+    fun `cleanupOldCompletedItems delegates cutoff to dao`() =
+        runTest(testDispatcher) {
+            val maxAgeMillis = 7 * 24 * 60 * 60 * 1000L
+            val cutoff = slot<Long>()
+            coEvery { dao.deleteCompletedBefore(capture(cutoff)) } returns 2
+
+            val beforeCall = System.currentTimeMillis()
+            val deleted = repository.cleanupOldCompletedItems(maxAgeMillis)
+            val afterCall = System.currentTimeMillis()
+
+            assertEquals(2, deleted)
+            assertTrue(cutoff.captured in (beforeCall - maxAgeMillis)..(afterCall - maxAgeMillis))
+            coVerify(exactly = 1) { dao.deleteCompletedBefore(any()) }
+        }
+
     // ── enqueue: URL normalization ─────────────────────────────────────────────
 
     @Test

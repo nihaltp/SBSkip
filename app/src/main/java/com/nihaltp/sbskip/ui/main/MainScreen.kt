@@ -819,7 +819,7 @@ fun MainScreen(
                 item {
                     SectionHeader(title = stringResource(id = R.string.processed_media_title))
                 }
-                items(completedItems, key = { it.id }) { queueItem ->
+                items(completedItems.reversed(), key = { it.id }) { queueItem ->
                     QueueItemCard(
                         item = queueItem,
                         onRetry = { id -> onRetryQueueItem(id, false) },
