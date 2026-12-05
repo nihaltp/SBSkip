@@ -32,5 +32,4 @@ interface DownloadedVideoRepository {
 
     /** Stop retrying enrichment for a video, keeping the metadata it has. */
     suspend fun clearNeedsEnrichment(id: Long)
-
 }

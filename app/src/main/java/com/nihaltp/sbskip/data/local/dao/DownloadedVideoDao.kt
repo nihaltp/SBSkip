@@ -56,5 +56,4 @@ interface DownloadedVideoDao {
 
     @Query("DELETE FROM downloaded_videos")
     suspend fun deleteAll()
-
 }
