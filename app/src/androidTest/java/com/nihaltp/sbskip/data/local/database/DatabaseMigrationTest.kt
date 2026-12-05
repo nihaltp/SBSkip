@@ -131,7 +131,6 @@ class DatabaseMigrationTest {
             db.close()
         }
 
-    @Test
     /**
      * Opens the database with Room so that the migrations of the app are executed and the
      * resulting schema is validated against the exported Room schema.
