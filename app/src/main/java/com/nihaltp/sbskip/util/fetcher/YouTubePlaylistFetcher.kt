@@ -91,28 +91,25 @@ object YouTubePlaylistFetcher {
                 val itemSection = sectionObj.get("itemSectionRenderer")?.getObject() ?: continue
                 val sectionItems = itemSection.get("contents")?.getArray() ?: continue
 
-                // Check for playlistVideoListRenderer (older format)
+                // Single ordered traversal: process each item once, extracting both
+                // playlistVideoRenderer (from playlistVideoListRenderer.contents) and
+                // lockupViewModel (newer format) while preserving playlist order.
                 for (item in sectionItems) {
                     val itemObj = item.getObject() ?: continue
+
+                    // 1. Check for playlistVideoListRenderer (older format) - process its contents
                     val playlistVideoList = itemObj.get("playlistVideoListRenderer")?.getObject()
                     if (playlistVideoList != null) {
                         val videoContents = playlistVideoList.get("contents")?.getArray() ?: continue
-
-                        // Each item in contents is a playlistVideoRenderer with its index
                         for (videoItem in videoContents) {
                             val videoRenderer =
                                 videoItem.getObject()
                                     ?.get("playlistVideoRenderer")?.getObject() ?: continue
-
                             extractVideoFromRenderer(videoRenderer, videos.size, videos)
                         }
                     }
-                }
 
-                // Also check for lockupViewModel directly in section items (newer format)
-                // This happens when videos are at the top level of itemSectionRenderer.contents
-                for (item in sectionItems) {
-                    val itemObj = item.getObject() ?: continue
+                    // 2. Check for lockupViewModel directly in this section item (newer format)
                     val lockupViewModel = itemObj.get("lockupViewModel")?.getObject()
                     if (lockupViewModel != null) {
                         extractVideoFromLockupViewModel(lockupViewModel, videos.size, videos)
