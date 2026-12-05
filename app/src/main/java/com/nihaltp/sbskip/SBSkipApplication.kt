@@ -72,7 +72,13 @@ class SBSkipApplication : Application(), Configuration.Provider {
 
         // Clean up completed queue cards older than 7 days on startup.
         GlobalScope.launch(Dispatchers.IO) {
-            queueRepository.cleanupOldCompletedItems()
+            try {
+                queueRepository.cleanupOldCompletedItems()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                com.nihaltp.sbskip.util.AppLogger.error("SBSkipApplication", e, "Cleanup of old completed items failed")
+            }
         }
 
         GlobalScope.launch(Dispatchers.Main) {
