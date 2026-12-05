@@ -24,6 +24,7 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -348,5 +349,61 @@ class MainViewModelYtDlpRoutingTest {
 
             // All should be VIDEO media type (default)
             capturedMediaTypes.forEach { assertEquals(MediaType.VIDEO, it) }
+        }
+
+    @Test
+    fun `playlist uses one output folder even if settings change while enqueuing`() =
+        runTest(testDispatcher) {
+            val settings =
+                MutableStateFlow(
+                    AppSettings(
+                        downloader = DownloaderType.YTDLP,
+                        videoFolderUri = "content://video/initial",
+                    ),
+                )
+            coEvery { settingsRepository.settings } returns settings
+            coEvery { YouTubePlaylistFetcher.fetchPlaylistVideos(any()) } returns
+                listOf(
+                    PlaylistVideo("video1", "First Video", "thumb1"),
+                    PlaylistVideo("video2", "Second Video", "thumb2"),
+                )
+            injectUiState {
+                it.copy(
+                    isNewPipeInstalled = false,
+                    urlInput = "https://www.youtube.com/playlist?list=PLtest123",
+                )
+            }
+
+            val outputFolders = mutableListOf<String?>()
+            coEvery {
+                queueRepository.enqueue(
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                    any(),
+                )
+            } coAnswers {
+                outputFolders.add(arg(7))
+                settings.value = settings.value.copy(videoFolderUri = "content://video/changed")
+                QueueActionResult(true, "ok")
+            }
+
+            viewModel.startDownloadAndClean()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(
+                listOf("content://video/initial", "content://video/initial"),
+                outputFolders,
+            )
         }
 }

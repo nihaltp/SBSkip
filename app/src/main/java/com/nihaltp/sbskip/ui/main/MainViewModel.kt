@@ -2284,6 +2284,16 @@ class MainViewModel
         ) {
             var enqueued = 0
             var skipped = 0
+            val settings = settingsRepository.settings.first()
+            val mediaType = if (convertVideoToAudio) MediaType.AUDIO else MediaType.VIDEO
+            val folderUri =
+                when (mediaType) {
+                    MediaType.AUDIO -> settings.audioFolderUri
+                    MediaType.VIDEO -> settings.videoFolderUri
+                }
+            val audioOutputDirUri = if (mediaType == MediaType.AUDIO) folderUri else null
+            val videoOutputDirUri = if (mediaType == MediaType.VIDEO) folderUri else null
+
             for (video in videos) {
                 // Also check if this video is already queued or being processed
                 val alreadyQueued = isVideoAlreadyQueued(queueRepository, video.videoId)
@@ -2291,15 +2301,6 @@ class MainViewModel
                     skipped++
                     continue
                 }
-                val mediaType = if (convertVideoToAudio) MediaType.AUDIO else MediaType.VIDEO
-                val settings = settingsRepository.settings.first()
-                val folderUri =
-                    when (mediaType) {
-                        MediaType.AUDIO -> settings.audioFolderUri
-                        MediaType.VIDEO -> settings.videoFolderUri
-                    }
-                val audioOutputDirUri = if (mediaType == MediaType.AUDIO) folderUri else null
-                val videoOutputDirUri = if (mediaType == MediaType.VIDEO) folderUri else null
                 val result =
                     queueRepository.enqueue(
                         localFileUri = "",
