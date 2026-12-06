@@ -1,9 +1,12 @@
 package com.nihaltp.sbskip
 
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nihaltp.sbskip.data.repository.SettingsRepository
@@ -32,7 +35,12 @@ class SettingsScreenFolderTest {
         settingsRepository = entryPoint.settingsRepository()
 
         runBlocking {
-            settingsRepository.update { it.copy(themeMode = ThemeMode.LIGHT) }
+            settingsRepository.update {
+                it.copy(
+                    themeMode = ThemeMode.LIGHT,
+                    onboardingCompleted = true,
+                )
+            }
         }
         composeTestRule.waitForIdle()
     }
@@ -44,7 +52,9 @@ class SettingsScreenFolderTest {
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.settings_title)).performClick()
         composeTestRule.waitForIdle()
 
-        // Verify video folder row exists and click it
+        // Scroll to and click video folder row
+        val lazyList = composeTestRule.onNode(hasScrollToNodeAction())
+        lazyList.performScrollToNode(hasText(context.getString(R.string.settings_video_folder)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_video_folder)).performClick()
         composeTestRule.waitForIdle()
 
@@ -60,7 +70,9 @@ class SettingsScreenFolderTest {
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.settings_title)).performClick()
         composeTestRule.waitForIdle()
 
-        // Verify audio folder row exists and click it
+        // Scroll to and click audio folder row
+        val lazyList = composeTestRule.onNode(hasScrollToNodeAction())
+        lazyList.performScrollToNode(hasText(context.getString(R.string.settings_audio_folder)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_audio_folder)).performClick()
         composeTestRule.waitForIdle()
 
@@ -107,6 +119,9 @@ class SettingsScreenFolderTest {
 
         // Verify the overwrite behavior toggle row exists (it's in the cleaner storage section)
         composeTestRule.onNodeWithText(context.getString(R.string.settings_overwrite_files_title)).assertExists()
+        // Verify video and audio folder rows remain visible
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_video_folder)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_audio_folder)).assertExists()
         composeTestRule.waitForIdle()
     }
 
@@ -125,6 +140,10 @@ class SettingsScreenFolderTest {
 
         // Verify the overwrite behavior toggle row exists
         composeTestRule.onNodeWithText(context.getString(R.string.settings_overwrite_files_title)).assertExists()
+
+        // Verify video and audio folder rows remain visible
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_video_folder)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_audio_folder)).assertExists()
         composeTestRule.waitForIdle()
     }
 }
