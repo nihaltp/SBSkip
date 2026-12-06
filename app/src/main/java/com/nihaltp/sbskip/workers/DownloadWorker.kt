@@ -200,7 +200,6 @@ class DownloadWorker
                     downloadedFile =
                         downloadViaYtDlp(
                             item = item,
-                            settings = settings,
                             sponsorBlockCategories = categories.map { it.name }.toSet(),
                             thumbnailUrl = finalThumbnailUrl,
                             convertToAudio = item.convertVideoToAudio,
@@ -375,7 +374,6 @@ class DownloadWorker
         /** Downloads media via yt-dlp into a per-item work dir and returns the output file. */
         private suspend fun downloadViaYtDlp(
             item: com.nihaltp.sbskip.model.DownloadQueueItem,
-            settings: com.nihaltp.sbskip.model.AppSettings,
             onProgress: (Float) -> Unit,
             sponsorBlockCategories: Set<String>,
             thumbnailUrl: String?,
