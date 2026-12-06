@@ -160,6 +160,7 @@ fun MainScreen(
     var isOptionsExpanded by remember { mutableStateOf(false) }
     var pendingExpanded by remember { mutableStateOf(false) }
     var queueExpanded by remember { mutableStateOf(false) }
+    var failedExpanded by remember { mutableStateOf(false) }
 
     val showLocalCleanButton = uiState.selectedFileUri != null && uiState.urlInput.isNotBlank()
     val showDownloadAndCleanButton =
@@ -806,7 +807,9 @@ fun MainScreen(
                         },
                     )
                 }
-                items(failedItems, key = { it.id }) { queueItem ->
+                val shouldExpandFailed = failedItems.size > 1 && failedExpanded
+                val failedItemsToShow = if (shouldExpandFailed) failedItems else failedItems.take(1)
+                items(failedItemsToShow, key = { it.id }) { queueItem ->
                     QueueItemCard(
                         item = queueItem,
                         onRetry = { id -> onRetryQueueItem(id, false) },
@@ -819,6 +822,40 @@ fun MainScreen(
                         onErrorClick = { errorDialogItem = it },
                         onCardClick = { detailsDialogItem = it },
                     )
+                }
+                if (failedItems.size > 1) {
+                    item {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { failedExpanded = !failedExpanded }
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text =
+                                    if (failedExpanded) {
+                                        stringResource(id = R.string.show_less)
+                                    } else {
+                                        stringResource(id = R.string.show_all_videos, failedItems.size)
+                                    },
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Icon(
+                                imageVector =
+                                    if (failedExpanded) {
+                                        Icons.Filled.KeyboardDoubleArrowUp
+                                    } else {
+                                        Icons.Filled.KeyboardDoubleArrowDown
+                                    },
+                                contentDescription = if (failedExpanded) "Collapse" else "Expand",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                 }
             }
 
