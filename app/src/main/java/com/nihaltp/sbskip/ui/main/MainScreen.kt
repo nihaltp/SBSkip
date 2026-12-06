@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -108,6 +109,7 @@ fun MainScreen(
     onDownloadQueueItem: (DownloadQueueItem) -> Unit,
     onDismissToast: (String) -> Unit,
     onRetryQueueItem: (Long, Boolean) -> Unit,
+    onRetryAllFailed: () -> Unit,
     onProceedAnyway: () -> Unit,
     onCancelMismatchDialog: () -> Unit,
     onFindFile: () -> Unit,
@@ -791,7 +793,18 @@ fun MainScreen(
 
             if (failedItems.isNotEmpty()) {
                 item {
-                    SectionHeader(title = stringResource(id = R.string.failed_media_title))
+                    SectionHeader(
+                        title = stringResource(id = R.string.failed_media_title),
+                        trailingAction = {
+                            IconButton(onClick = onRetryAllFailed) {
+                                Icon(
+                                    Icons.Filled.Refresh,
+                                    contentDescription = stringResource(R.string.retry_all_failed_desc),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        },
+                    )
                 }
                 items(failedItems, key = { it.id }) { queueItem ->
                     QueueItemCard(

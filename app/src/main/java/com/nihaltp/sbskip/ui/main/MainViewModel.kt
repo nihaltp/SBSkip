@@ -13,6 +13,7 @@ import com.nihaltp.sbskip.data.repository.QueueRepository
 import com.nihaltp.sbskip.data.repository.SettingsRepository
 import com.nihaltp.sbskip.model.AlreadyDownloadedBehavior
 import com.nihaltp.sbskip.model.DetectedFile
+import com.nihaltp.sbskip.model.DownloadQueueStatus
 import com.nihaltp.sbskip.model.DownloadSource
 import com.nihaltp.sbskip.model.DownloaderType
 import com.nihaltp.sbskip.model.DuplicateVideoInfo
@@ -839,6 +840,17 @@ class MainViewModel
                 }
 
                 queueRepository.retry(id, bypassDurationCheck)
+            }
+        }
+
+        fun retryAllFailedItems() {
+            viewModelScope.launch {
+                val failedItems = queueRepository.findItemsByStatus(DownloadQueueStatus.FAILED)
+                if (failedItems.isEmpty()) return@launch
+                showToast(context.getString(R.string.retry_started))
+                failedItems.forEach { item ->
+                    retryQueueItem(item.id, bypassDurationCheck = false)
+                }
             }
         }
 

@@ -23,6 +23,9 @@ interface DownloadQueueDao {
     @Query("SELECT * FROM download_queue WHERE status IN ('QUEUED', 'FETCHING_SEGMENTS', 'DOWNLOADING')")
     suspend fun findActiveItems(): List<DownloadQueueEntity>
 
+    @Query("SELECT * FROM download_queue WHERE status = :status ORDER BY createdAtEpochMillis ASC, id ASC")
+    suspend fun findByStatus(status: DownloadQueueStatus): List<DownloadQueueEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: DownloadQueueEntity): Long
 

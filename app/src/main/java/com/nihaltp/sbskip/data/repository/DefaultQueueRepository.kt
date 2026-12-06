@@ -171,6 +171,10 @@ class DefaultQueueRepository
             return dao.findById(itemId)?.toDomain()
         }
 
+        override suspend fun findItemsByStatus(status: DownloadQueueStatus): List<DownloadQueueItem> {
+            return dao.findByStatus(status).map { it.toDomain() }
+        }
+
         override suspend fun markFetchingSegments(itemId: Long) {
             AppLogger.queue("fetching segments for id=$itemId")
             dao.updateStatus(

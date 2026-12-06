@@ -1,6 +1,7 @@
 package com.nihaltp.sbskip.data.repository
 
 import com.nihaltp.sbskip.model.DownloadQueueItem
+import com.nihaltp.sbskip.model.DownloadQueueStatus
 import com.nihaltp.sbskip.model.DownloadSource
 import com.nihaltp.sbskip.model.MediaType
 import com.nihaltp.sbskip.model.QueueActionResult
@@ -41,6 +42,8 @@ interface QueueRepository {
     suspend fun cleanupOldCompletedItems(maxAgeMillis: Long = 7 * 24 * 60 * 60 * 1000L): Int
 
     suspend fun findItemById(itemId: Long): DownloadQueueItem?
+
+    suspend fun findItemsByStatus(status: DownloadQueueStatus): List<DownloadQueueItem>
 
     suspend fun markFetchingSegments(itemId: Long)
 
