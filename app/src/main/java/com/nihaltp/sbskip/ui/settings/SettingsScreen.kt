@@ -445,56 +445,58 @@ fun SettingsScreen(
                     }
                 }
 
-                item {
-                    SettingsSection(title = stringResource(id = R.string.settings_watchlist_title)) {
-                        Text(
-                            text = stringResource(id = R.string.settings_watchlist_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        if (settings.watchlist.isEmpty()) {
+                if (settings.downloader != DownloaderType.YTDLP) {
+                    item {
+                        SettingsSection(title = stringResource(id = R.string.settings_watchlist_title)) {
                             Text(
-                                text = stringResource(id = R.string.settings_watchlist_empty),
+                                text = stringResource(id = R.string.settings_watchlist_desc),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        } else {
-                            settings.watchlist.forEach { folder ->
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(folder.path, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
-                                        Text(
-                                            text = folder.uri,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    IconButton(onClick = { viewModel.removeWatchlistFolder(folder) }) {
-                                        Icon(
-                                            imageVector = androidx.compose.material.icons.Icons.Default.Delete,
-                                            contentDescription = "Remove folder",
-                                        )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            if (settings.watchlist.isEmpty()) {
+                                Text(
+                                    text = stringResource(id = R.string.settings_watchlist_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                )
+                            } else {
+                                settings.watchlist.forEach { folder ->
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(folder.path, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
+                                            Text(
+                                                text = folder.uri,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        IconButton(onClick = { viewModel.removeWatchlistFolder(folder) }) {
+                                            Icon(
+                                                imageVector = androidx.compose.material.icons.Icons.Default.Delete,
+                                                contentDescription = "Remove folder",
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = { watchlistFolderLauncher.launch(null) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(id = R.string.settings_watchlist_add_button))
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = { watchlistFolderLauncher.launch(null) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(id = R.string.settings_watchlist_add_button))
+                            }
                         }
                     }
                 }
