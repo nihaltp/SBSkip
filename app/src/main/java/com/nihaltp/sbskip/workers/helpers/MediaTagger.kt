@@ -158,7 +158,12 @@ open class MediaTagger
                 } else {
                     val movflagsArg = if (isMovFamily) "-movflags +use_metadata_tags" else ""
                     // Preserve thumbnails and other streams already embedded by yt-dlp.
-                    val mapArg = if (isYtDlp && isAudio) " -map 0:a" else if (isYtDlp) " -map 0" else ""
+                    val mapArg =
+                        when {
+                            isYtDlp && isAudio -> " -map 0:a"
+                            isYtDlp -> " -map 0"
+                            else -> ""
+                        }
                     "-y -i \"${inputFile.absolutePath}\"$mapArg$metadataArgsPart $movflagsArg " +
                         "-codec copy \"${taggedOutput.absolutePath}\""
                 }
