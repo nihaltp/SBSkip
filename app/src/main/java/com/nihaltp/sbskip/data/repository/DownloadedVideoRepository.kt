@@ -32,4 +32,12 @@ interface DownloadedVideoRepository {
 
     /** Stop retrying enrichment for a video, keeping the metadata it has. */
     suspend fun clearNeedsEnrichment(id: Long)
+
+    /** Updates the downloadedAtEpochMillis timestamp for a video (used when re-downloading).
+     *
+     * @return number of rows updated (0 or 1). */
+    suspend fun updateDownloadedAt(
+        videoId: String,
+        downloadedAtEpochMillis: Long,
+    ): Int
 }

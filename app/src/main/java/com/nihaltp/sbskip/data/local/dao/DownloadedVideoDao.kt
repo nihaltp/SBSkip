@@ -16,6 +16,12 @@ interface DownloadedVideoDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entity: DownloadedVideoEntity): Long
 
+    @Query("UPDATE downloaded_videos SET downloadedAtEpochMillis = :downloadedAtEpochMillis WHERE videoId = :videoId")
+    suspend fun updateDownloadedAt(
+        videoId: String,
+        downloadedAtEpochMillis: Long,
+    ): Int
+
     @Query("DELETE FROM downloaded_videos WHERE id = :id")
     suspend fun deleteById(id: Long)
 

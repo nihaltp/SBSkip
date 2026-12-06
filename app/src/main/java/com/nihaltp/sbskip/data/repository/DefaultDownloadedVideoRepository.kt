@@ -47,4 +47,9 @@ class DefaultDownloadedVideoRepository
         override suspend fun clearNeedsEnrichment(id: Long) {
             dao.clearNeedsEnrichment(id)
         }
+
+        override suspend fun updateDownloadedAt(
+            videoId: String,
+            downloadedAtEpochMillis: Long,
+        ) = dao.updateDownloadedAt(videoId, downloadedAtEpochMillis)
     }
