@@ -53,7 +53,7 @@ class YtDlpCommandBuilderTest {
     @Test
     fun `audio-only download prefers m4a without merge`() {
         val args = YtDlpCommandBuilder.build(request(mediaType = MediaType.AUDIO))
-        assertEquals("ba/b", args[args.indexOf("-f") + 1])
+        assertEquals("bestaudio/best[acodec!=none]/best", args[args.indexOf("-f") + 1])
         assertFalse(args.contains("--merge-output-format"))
     }
 

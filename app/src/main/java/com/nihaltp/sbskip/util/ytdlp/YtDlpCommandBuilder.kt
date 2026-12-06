@@ -29,7 +29,7 @@ object YtDlpCommandBuilder {
 
     /** v1 quality presets (plan §5.1); new Video selection with a 1080p ceiling + mp4 bias. */
     internal const val BEST_VIDEO_FORMAT = "bv*+ba/b"
-    internal const val AUDIO_FORMAT_SPEC = "ba/b"
+    internal const val AUDIO_FORMAT_SPEC = "bestaudio/best[acodec!=none]/best"
 
     data class Request(
         val mediaType: MediaType,
