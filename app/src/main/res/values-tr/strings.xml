@@ -159,7 +159,7 @@
     <string name="newpipe_not_installed">NewPipe yüklü değil.</string>
     <string name="newpipe_launch_failed">NewPipe başlatılamıyor.</string>
     <string name="media_queue_title">Medya Temizleme Sırası</string>
-    <string name="failed_media_title">Başarısız İndirmeler</string>
+    <string name="failed_media_title">Başarısız İndirmeler (%1$d)</string>
     <string name="retry_all_failed_desc">Tüm başarısız indirmeleri yeniden dene</string>
     <string name="processed_media_title">İşlenen Medya</string>
     <string name="no_jobs_title">Henüz temizleme işi yok</string>

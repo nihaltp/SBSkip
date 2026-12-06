@@ -794,7 +794,7 @@ fun MainScreen(
             if (failedItems.isNotEmpty()) {
                 item {
                     SectionHeader(
-                        title = stringResource(id = R.string.failed_media_title),
+                        title = stringResource(id = R.string.failed_media_title, failedItems.size),
                         trailingAction = {
                             IconButton(onClick = onRetryAllFailed) {
                                 Icon(
