@@ -212,17 +212,22 @@ class DefaultQueueRepository
             val item = dao.findById(itemId)
             val videoId = item?.let { YouTubeUrlParser.extractVideoId(it.url) }
             if (videoId != null) {
-                downloadedVideoRepository.insert(
-                    DownloadedVideoEntity(
-                        videoId = videoId,
-                        url = Constants.buildYouTubeWatchUrl(videoId),
-                        title = item.title,
-                        thumbnailUrl = item.thumbnailUrl,
-                        mediaType = item.mediaType,
-                        needsEnrichment = false,
-                        downloadedAtEpochMillis = System.currentTimeMillis(),
-                    ),
-                )
+                val now = System.currentTimeMillis()
+                val insertResult =
+                    downloadedVideoRepository.insert(
+                        DownloadedVideoEntity(
+                            videoId = videoId,
+                            url = Constants.buildYouTubeWatchUrl(videoId),
+                            title = item.title,
+                            thumbnailUrl = item.thumbnailUrl,
+                            mediaType = item.mediaType,
+                            needsEnrichment = false,
+                            downloadedAtEpochMillis = now,
+                        ),
+                    )
+                if (insertResult == -1L) {
+                    downloadedVideoRepository.updateDownloadedAt(videoId, now)
+                }
             }
         }
 
