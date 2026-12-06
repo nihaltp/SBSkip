@@ -30,6 +30,7 @@
     <string name="enter_valid_url">Geçerli bir YouTube URL\'si girin.</string>
     <string name="queued_for_metadata_fetch">Meta veri alımı için sıraya alındı.</string>
     <string name="retry_started">Yeniden deneme başlatıldı.</string>
+    <string name="retry_all_started">%1$d dosya için yeniden deneme başlatıldı.</string>
 
     <string name="fetching_metadata">Meta veriler alınıyor</string>
     <string name="error_invalid_youtube_url">Geçersiz YouTube URL\'si</string>

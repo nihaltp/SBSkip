@@ -812,9 +812,12 @@ class MainViewModel
         fun retryQueueItem(
             id: Long,
             bypassDurationCheck: Boolean = false,
+            showToast: Boolean = true,
         ) {
             viewModelScope.launch {
-                showToast(context.getString(R.string.retry_started))
+                if (showToast) {
+                    showToast(context.getString(R.string.retry_started))
+                }
 
                 if (!bypassDurationCheck) {
                     val item = queueRepository.findItemById(id)
@@ -847,9 +850,10 @@ class MainViewModel
             viewModelScope.launch {
                 val failedItems = queueRepository.findItemsByStatus(DownloadQueueStatus.FAILED)
                 if (failedItems.isEmpty()) return@launch
-                showToast(context.getString(R.string.retry_started))
+                val count = failedItems.size
+                showToast(context.getString(R.string.retry_all_started, count))
                 failedItems.forEach { item ->
-                    retryQueueItem(item.id, bypassDurationCheck = false)
+                    retryQueueItem(item.id, bypassDurationCheck = false, showToast = false)
                 }
             }
         }

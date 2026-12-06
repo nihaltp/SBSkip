@@ -33,6 +33,7 @@
     <string name="enter_valid_url">Enter a valid YouTube URL.</string>
     <string name="queued_for_metadata_fetch">Queued for metadata fetch.</string>
     <string name="retry_started">Retry started.</string>
+    <string name="retry_all_started">Retry started for %1$d files.</string>
 
     <string name="fetching_metadata">Fetching metadata</string>
     <string name="error_invalid_youtube_url">Invalid YouTube URL</string>
