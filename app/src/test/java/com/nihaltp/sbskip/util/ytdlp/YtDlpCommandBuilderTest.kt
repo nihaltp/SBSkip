@@ -46,7 +46,7 @@ class YtDlpCommandBuilderTest {
     @Test
     fun `best quality has no height ceiling`() {
         val args = YtDlpCommandBuilder.build(request(maxQuality = "BEST"))
-        assertEquals("bv*+ba/b", args[args.indexOf("-f") + 1])
+        assertEquals("bv*+ba/bestaudio/best", args[args.indexOf("-f") + 1])
         assertFalse(args.joinToString(" ").contains("height<="))
     }
 
