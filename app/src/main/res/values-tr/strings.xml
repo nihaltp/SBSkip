@@ -70,10 +70,6 @@
     <string name="settings_downloader_newpipe">NewPipe</string>
     <string name="settings_downloader_yt_dlp">yt-dlp</string>
     <string name="settings_yt_dlp_settings_title">yt-dlp Ayarları</string>
-    <string name="settings_yt_dlp_quality_title">Video Kalitesi</string>
-    <string name="settings_yt_dlp_quality_desc">İndirmeler için maksimum video çözünürlüğü</string>
-    <string name="settings_yt_dlp_quality_720p">720p</string>
-    <string name="settings_yt_dlp_quality_1080p">1080p</string>
     <string name="settings_yt_dlp_quality_best">En İyi Kullanılabilir</string>
     <string name="settings_yt_dlp_auto_update_title">yt-dlp’yi Otomatik Güncelle</string>
     <string name="settings_yt_dlp_auto_update_desc">Yeni bir sürüm mevcut olduğunda paketlenmiş yt-dlp’yi otomatik olarak güncelle</string>

@@ -38,7 +38,6 @@ class SettingsViewModelYtDlpTest {
             flowOf(
                 AppSettings(
                     downloader = DownloaderType.YTDLP,
-                    nativeQuality = "1080",
                     nativeAutoUpdate = false,
                 ),
             )
@@ -50,22 +49,6 @@ class SettingsViewModelYtDlpTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
-
-    @Test
-    fun updateYtDlpQuality_updatesSettings() =
-        runTest(testDispatcher) {
-            viewModel.updateYtDlpQuality("720")
-            testDispatcher.scheduler.advanceUntilIdle()
-            coVerify { settingsRepository.update(any()) }
-        }
-
-    @Test
-    fun updateYtDlpQuality_updatesToBest() =
-        runTest(testDispatcher) {
-            viewModel.updateYtDlpQuality("BEST")
-            testDispatcher.scheduler.advanceUntilIdle()
-            coVerify { settingsRepository.update(any()) }
-        }
 
     @Test
     fun updateYtDlpAutoUpdate_enablesAutoUpdate() =

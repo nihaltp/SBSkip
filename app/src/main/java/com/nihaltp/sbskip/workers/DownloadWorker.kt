@@ -390,7 +390,6 @@ class DownloadWorker
                     mediaType = item.mediaType,
                     url = item.url,
                     workDir = workDir,
-                    maxQuality = settings.nativeQuality,
                     ffmpegLocation = paths.ffmpegLauncher,
                     sponsorBlockCategories = sponsorBlockCategories,
                     convertToAudio = convertToAudio,

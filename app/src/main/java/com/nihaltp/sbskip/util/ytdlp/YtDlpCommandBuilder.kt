@@ -37,8 +37,6 @@ object YtDlpCommandBuilder {
         val url: String,
         /** Per-download work dir; yt-dlp writes its output inside it. */
         val workDir: File,
-        /** Maximum video height: "720", "1080", or "BEST" (best available). */
-        val maxQuality: String = "BEST",
         /** Absolute path of the ffmpeg CLI launcher that yt-dlp execs for merging. */
         val ffmpegLocation: File? = null,
         /** SponsorBlock categories to remove via yt-dlp native `--sponsorblock-remove`. */
@@ -120,7 +118,7 @@ object YtDlpCommandBuilder {
         when (request.mediaType) {
             MediaType.VIDEO -> {
                 args.add("-f")
-                args.add(videoFormatSpec(request.maxQuality))
+                args.add(BEST_VIDEO_FORMAT)
                 args.add("--merge-output-format")
                 args.add("mp4")
                 args.add("--no-video-multistreams")
@@ -141,17 +139,6 @@ object YtDlpCommandBuilder {
         args.add(url)
         return args
     }
-
-    internal fun videoFormatSpec(maxQuality: String): String =
-        when (maxQuality.lowercase()) {
-            "best" -> BEST_VIDEO_FORMAT
-            "720" -> "bv*[height<=720]+ba/b"
-            "1080" -> "bv*[height<=1080]+ba/b"
-            else ->
-                throw YtDlpCommandException(
-                    "Unsupported native download quality: $maxQuality",
-                )
-        }
 
     /**
      * Strips internal markers from a queue URL (keys may be `?`- or `&`-separated). URLs with the

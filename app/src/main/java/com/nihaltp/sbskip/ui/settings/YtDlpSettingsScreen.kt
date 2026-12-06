@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -74,7 +73,6 @@ fun YtDlpSettingsScreen(
         return
     }
 
-    var nativeQuality by remember { mutableStateOf(settings.nativeQuality) }
     var nativeAutoUpdate by remember { mutableStateOf(settings.nativeAutoUpdate) }
 
     Scaffold(
@@ -97,63 +95,6 @@ fun YtDlpSettingsScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.settings_yt_dlp_quality_title),
-                            fontWeight = FontWeight.SemiBold,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        HorizontalDivider()
-                        Text(
-                            text = stringResource(id = R.string.settings_yt_dlp_quality_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Quality options
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOf(
-                                Pair("720", stringResource(id = R.string.settings_yt_dlp_quality_720p)),
-                                Pair("1080", stringResource(id = R.string.settings_yt_dlp_quality_1080p)),
-                                Pair("BEST", stringResource(id = R.string.settings_yt_dlp_quality_best)),
-                            ).forEach { (value, label) ->
-                                val selected = nativeQuality == value
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 12.dp)
-                                            .clickable {
-                                                nativeQuality = value
-                                                viewModel.updateYtDlpQuality(value)
-                                            },
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(text = label, style = MaterialTheme.typography.bodyLarge)
-                                    RadioButton(
-                                        selected = selected,
-                                        onClick = {
-                                            nativeQuality = value
-                                            viewModel.updateYtDlpQuality(value)
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),

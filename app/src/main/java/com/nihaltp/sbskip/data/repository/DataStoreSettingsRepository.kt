@@ -67,7 +67,6 @@ class DataStoreSettingsRepository
             val PLAYLIST_DOWNLOAD_STATE = stringPreferencesKey("playlist_download_state")
             val NATIVE_DOWNLOADER_VERSION = stringPreferencesKey("native_downloader_version")
             val NATIVE_DOWNLOADER_SHA = stringPreferencesKey("native_downloader_sha")
-            val NATIVE_QUALITY = stringPreferencesKey("native_quality")
             val NATIVE_AUTO_UPDATE = booleanPreferencesKey("native_auto_update")
             val ALREADY_DOWNLOADED_BEHAVIOR = stringPreferencesKey("already_downloaded_behavior")
             val IMPORT_QUEUE = stringPreferencesKey("import_queue")
@@ -89,7 +88,6 @@ class DataStoreSettingsRepository
 
                 val nativeDownloaderVersion = preferences[PreferencesKeys.NATIVE_DOWNLOADER_VERSION] ?: ""
                 val nativeDownloaderSha = preferences[PreferencesKeys.NATIVE_DOWNLOADER_SHA] ?: ""
-                val nativeQuality = preferences[PreferencesKeys.NATIVE_QUALITY] ?: "1080"
                 val nativeAutoUpdate = preferences[PreferencesKeys.NATIVE_AUTO_UPDATE] ?: false
 
                 val categories =
@@ -154,7 +152,6 @@ class DataStoreSettingsRepository
                         }.getOrNull(),
                     nativeDownloaderVersion = nativeDownloaderVersion,
                     nativeDownloaderSha = nativeDownloaderSha,
-                    nativeQuality = nativeQuality,
                     nativeAutoUpdate = nativeAutoUpdate,
                     alreadyDownloadedBehavior =
                         runCatching {
@@ -244,7 +241,6 @@ class DataStoreSettingsRepository
                             }.getOrNull(),
                         nativeDownloaderVersion = preferences[PreferencesKeys.NATIVE_DOWNLOADER_VERSION] ?: "",
                         nativeDownloaderSha = preferences[PreferencesKeys.NATIVE_DOWNLOADER_SHA] ?: "",
-                        nativeQuality = preferences[PreferencesKeys.NATIVE_QUALITY] ?: "1080",
                         nativeAutoUpdate = preferences[PreferencesKeys.NATIVE_AUTO_UPDATE] ?: false,
                         alreadyDownloadedBehavior =
                             runCatching {
@@ -302,7 +298,6 @@ class DataStoreSettingsRepository
                 }
                 preferences[PreferencesKeys.NATIVE_DOWNLOADER_VERSION] = updated.nativeDownloaderVersion
                 preferences[PreferencesKeys.NATIVE_DOWNLOADER_SHA] = updated.nativeDownloaderSha
-                preferences[PreferencesKeys.NATIVE_QUALITY] = updated.nativeQuality
                 preferences[PreferencesKeys.NATIVE_AUTO_UPDATE] = updated.nativeAutoUpdate
                 preferences[PreferencesKeys.ALREADY_DOWNLOADED_BEHAVIOR] = updated.alreadyDownloadedBehavior.name
                 preferences[PreferencesKeys.IMPORT_QUEUE] = json.encodeToString(updated.importQueue)

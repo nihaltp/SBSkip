@@ -45,7 +45,6 @@ data class AppSettings(
     val playlistDownloadState: PlaylistDownloadState? = null,
     val nativeDownloaderVersion: String = "",
     val nativeDownloaderSha: String = "",
-    val nativeQuality: String = "1080",
     val nativeAutoUpdate: Boolean = false,
     val alreadyDownloadedBehavior: AlreadyDownloadedBehavior = AlreadyDownloadedBehavior.ASK,
     // The folder import queue, so that the imports survive a restart of the app.

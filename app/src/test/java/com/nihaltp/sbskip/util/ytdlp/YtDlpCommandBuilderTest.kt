@@ -16,7 +16,6 @@ class YtDlpCommandBuilderTest {
     private fun request(
         mediaType: MediaType = MediaType.VIDEO,
         url: String = "https://www.youtube.com/watch?v=abcdefghijk",
-        maxQuality: String = "1080",
         ffmpegLocation: File? = ffmpeg,
         sponsorBlockCategories: Set<String>? = null,
         convertToAudio: Boolean = false,
@@ -26,7 +25,6 @@ class YtDlpCommandBuilderTest {
             mediaType = mediaType,
             url = url,
             workDir = workDir,
-            maxQuality = maxQuality,
             ffmpegLocation = ffmpegLocation,
             sponsorBlockCategories = sponsorBlockCategories,
             convertToAudio = convertToAudio,
@@ -34,20 +32,13 @@ class YtDlpCommandBuilderTest {
         )
 
     @Test
-    fun `video download muxes best video under 1080 with best audio into mp4`() {
+    fun `video download uses best format with audio fallback`() {
         val args = YtDlpCommandBuilder.build(request())
 
-        assertEquals("bv*[height<=1080]+ba/b", args[args.indexOf("-f") + 1])
+        assertEquals("bv*+ba/bestaudio/best", args[args.indexOf("-f") + 1])
         assertEquals("--merge-output-format", args[args.indexOf("mp4") - 1])
         assertEquals("mp4", args[args.indexOf("--merge-output-format") + 1])
         assertTrue("expected --no-video-multistreams", args.contains("--no-video-multistreams"))
-    }
-
-    @Test
-    fun `best quality has no height ceiling`() {
-        val args = YtDlpCommandBuilder.build(request(maxQuality = "BEST"))
-        assertEquals("bv*+ba/bestaudio/best", args[args.indexOf("-f") + 1])
-        assertFalse(args.joinToString(" ").contains("height<="))
     }
 
     @Test
@@ -55,11 +46,6 @@ class YtDlpCommandBuilderTest {
         val args = YtDlpCommandBuilder.build(request(mediaType = MediaType.AUDIO))
         assertEquals("bestaudio/best[acodec!=none]/best", args[args.indexOf("-f") + 1])
         assertFalse(args.contains("--merge-output-format"))
-    }
-
-    @Test(expected = YtDlpCommandException::class)
-    fun `unsupported quality is rejected`() {
-        YtDlpCommandBuilder.build(request(maxQuality = "480"))
     }
 
     @Test
