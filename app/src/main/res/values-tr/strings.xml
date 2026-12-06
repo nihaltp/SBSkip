@@ -334,8 +334,7 @@
     <string name="dialog_watchlist_prompt_confirm">Ayarlara Git</string>
 
     <!-- Runtime SponsorBlock Category Overrides -->
-    <string name="categories_btn_global">Bölümler: (%1$d seçildi)</string>
-    <string name="categories_btn_custom">SponsorBlock: Özel (%1$d seçildi)</string>
+    <string name="categories_btn">Filtre (%1$d)</string>
     <string name="categories_dialog_title_runtime">SponsorBlock Kategorileri (Çalışma Zamanı)</string>
     <string name="categories_dialog_reset">Küresele Sıfırla</string>
 

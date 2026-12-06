@@ -285,14 +285,8 @@ fun MainScreen(
                             }
 
                             if (uiState.urlInput.isNotBlank()) {
-                                val isCustom = uiState.customSponsorBlockCategories != null
                                 val count = uiState.customSponsorBlockCategories?.size ?: uiState.globalSponsorBlockCategories.size
-                                val labelText =
-                                    if (isCustom) {
-                                        stringResource(id = R.string.categories_btn_custom, count)
-                                    } else {
-                                        stringResource(id = R.string.categories_btn_global, count)
-                                    }
+                                val labelText = stringResource(id = R.string.categories_btn, count)
 
                                 ElevatedButton(
                                     onClick = { showCategoriesDialog = true },
