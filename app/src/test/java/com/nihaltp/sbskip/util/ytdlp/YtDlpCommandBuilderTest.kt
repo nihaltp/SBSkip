@@ -49,6 +49,15 @@ class YtDlpCommandBuilderTest {
     }
 
     @Test
+    fun `youtube extraction uses android and web player clients`() {
+        val args = YtDlpCommandBuilder.build(request())
+        assertEquals(
+            "youtube:player_client=android,web",
+            args[args.indexOf("--extractor-args") + 1],
+        )
+    }
+
+    @Test
     fun `fixed baseline args match the v1 contract`() {
         val args = YtDlpCommandBuilder.build(request())
 

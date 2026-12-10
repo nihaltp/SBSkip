@@ -45,6 +45,7 @@ object YtDlpCommandBuilder {
         val convertToAudio: Boolean = false,
         /** Thumbnail URL; if available, ask yt-dlp to embed the thumbnail. */
         val thumbnailUrl: String? = null,
+        val playerClients: String = "android,web",
     )
 
     fun build(request: Request): List<String> {
@@ -83,7 +84,7 @@ object YtDlpCommandBuilder {
         // Use the Android player client to avoid YouTube 403s on video data for the
         // default web client (which increasingly requires proof-of-origin tokens).
         args.add("--extractor-args")
-        args.add("youtube:player_client=android")
+        args.add("youtube:player_client=${request.playerClients}")
 
         // SponsorBlock: mark ALL segments as chapters first.
         // Remove takes precedence, so removed segments are cut out;
